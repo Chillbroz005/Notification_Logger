@@ -43,7 +43,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$key"
           signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          "$signer" sign --ks "$key" --ks-pass env:STORE_PASSWORD --ks-key-alias logger --out app-release.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" sign --ks "$key" --ks-pass env:STORE_PASSWORD --out app-release.apk app/build/outputs/apk/release/app-release-unsigned.apk
           "$signer" verify app-release.apk
 
       - name: Prepare APK Release Files

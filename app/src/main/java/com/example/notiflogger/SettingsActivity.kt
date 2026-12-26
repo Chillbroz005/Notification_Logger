@@ -81,6 +81,20 @@ class SettingsActivity : AppCompatActivity() {
             finish()
         }
 
+        binding.buttonErase.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.erase_title)
+                .setMessage(R.string.erase_warning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.erase_data) { _, _ ->
+                    val manager = getSystemService(android.app.ActivityManager::class.java)
+                    if (!manager.clearApplicationUserData()) {
+                        Toast.makeText(this, R.string.erase_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+                .show()
+        }
+
         binding.buttonExport.setOnClickListener {
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle(R.string.export_title)

@@ -131,5 +131,11 @@
             android:layout_height="wrap_content"
             android:text="@string/export_to_text_file" />
 
+        <Button
+            android:id="@+id/buttonErase"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/erase_data" />
+
     </LinearLayout>
 </ScrollView>

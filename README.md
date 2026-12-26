@@ -9,3 +9,4 @@
 - View images included in notifications at full size.
 - Reopen a notification when its original action is still available.
 - Export the full history as a text file.
+- Clear local history, images, temporary exports and app settings together.

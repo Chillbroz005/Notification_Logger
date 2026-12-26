@@ -50,7 +50,16 @@ class MainActivity : AppCompatActivity() {
         binding.recyclerView.adapter = adapter
 
         binding.buttonGrantAccess.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.privacy_title)
+                .setMessage(R.string.privacy_message)
+                .setNegativeButton(R.string.privacy_cancel, null)
+                .setPositiveButton(R.string.privacy_continue) { _, _ ->
+                    getSharedPreferences("privacy", MODE_PRIVATE).edit()
+                        .putBoolean("logging_consent", true).apply()
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }
+                .show()
         }
 
         binding.buttonSettings.setOnClickListener {
@@ -75,7 +84,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updatePermissionButton() {
-        val notifGranted = isNotificationServiceEnabled()
+        val notifGranted = isNotificationServiceEnabled() &&
+            getSharedPreferences("privacy", MODE_PRIVATE).getBoolean("logging_consent", false)
 
         binding.buttonGrantAccess.text = if (notifGranted) {
             getString(R.string.notification_access_granted)

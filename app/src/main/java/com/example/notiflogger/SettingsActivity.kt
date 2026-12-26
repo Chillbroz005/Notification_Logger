@@ -81,7 +81,14 @@ class SettingsActivity : AppCompatActivity() {
             finish()
         }
 
-        binding.buttonExport.setOnClickListener { exportToTextFile() }
+        binding.buttonExport.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.export_title)
+                .setMessage(R.string.export_warning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.export_to_text_file) { _, _ -> exportToTextFile() }
+                .show()
+        }
     }
 
     private fun showDatePicker() {
@@ -126,11 +133,10 @@ class SettingsActivity : AppCompatActivity() {
                 sb.append("[${fmt.format(Date(n.timestamp))}] ${n.appName}\n")
                 if (n.title.isNotEmpty()) sb.append("Title: ${n.title}\n")
                 if (n.text.isNotEmpty()) sb.append("Message: ${n.text}\n")
-                if (n.imagePath != null) sb.append("Image: ${n.imagePath}\n")
                 sb.append("\n")
             }
 
-            val exportDir = File(getExternalFilesDir(null), "exports")
+            val exportDir = File(cacheDir, "exports")
             if (!exportDir.exists()) exportDir.mkdirs()
             val fileName = "notifications_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())}.txt"
             val file = File(exportDir, fileName)
@@ -139,7 +145,6 @@ class SettingsActivity : AppCompatActivity() {
                 file.writeText(sb.toString())
             }
 
-            Toast.makeText(this@SettingsActivity, "Saved to ${file.absolutePath}", Toast.LENGTH_LONG).show()
 
             val uri = FileProvider.getUriForFile(
                 this@SettingsActivity,

@@ -18,6 +18,8 @@ class MyNotificationListenerService : NotificationListenerService() {
     private val scope = CoroutineScope(Dispatchers.IO)
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (!getSharedPreferences("privacy", MODE_PRIVATE).getBoolean("logging_consent", false)) return
+
         // Skip our own notifications (avoids self-logging loops)
         if (sbn.packageName == applicationContext.packageName) return
 

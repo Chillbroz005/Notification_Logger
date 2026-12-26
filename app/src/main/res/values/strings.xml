@@ -18,4 +18,10 @@
     <string name="export_to_text_file">Export to Text File</string>
     <string name="all_apps">All apps</string>
     <string name="notification_access_granted">✓ Notification Access Granted</string>
+    <string name="privacy_title">Save notifications on this device?</string>
+    <string name="privacy_message">With Notification Access, Notif Logger reads and saves notifications in the background, including titles, messages, images, app names and times. These may contain private messages, verification codes or financial details.\n\nHistory stays on this device after dismissal. The app does not upload it. You can export text and choose where to share it.\n\nTurn off Notification Access in Android Settings to stop logging. Clear app storage to delete local history. Copies you shared separately will remain.</string>
+    <string name="privacy_continue">Agree and open settings</string>
+    <string name="privacy_cancel">No thanks</string>
+    <string name="export_title">Export all notification history?</string>
+    <string name="export_warning">The text file includes all apps and dates, even when filters are active. It may contain private messages or verification codes. Only share it with someone you trust.</string>
 </resources>

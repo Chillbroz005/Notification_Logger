@@ -28,31 +28,35 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Restore signing key for compatible updates
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE" ]; then
-            mkdir -p "$HOME/.android"
-            printf '%s' "$KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
-          else
-            echo "::warning::Set ANDROID_DEBUG_KEYSTORE_BASE64 to reuse a private debug signing key across builds. This build uses a temporary key."
-          fi
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Sign and verify release
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+        run: |
+          set -eu
+          : "${KEYSTORE:?Missing release keystore}" "${STORE_PASSWORD:?Missing store password}"
+          umask 077
+          key="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          signer="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-pass env:STORE_PASSWORD --ks-key-alias logger --out app-release.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify app-release.apk
 
       - name: Prepare APK Release Files
         run: |
           mkdir -p release-files
-          cp app/build/outputs/apk/debug/app-debug.apk release-files/NotifLogger-v1.0.${{ github.run_number }}.apk
-          cp app/build/outputs/apk/debug/app-debug.apk release-files/NotifLogger-latest.apk
+          cp app-release.apk release-files/NotifLogger-v1.0.${{ github.run_number }}.apk
+          cp app-release.apk release-files/NotifLogger-latest.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NotifLogger-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: NotifLogger-release-apk
+          path: app-release.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

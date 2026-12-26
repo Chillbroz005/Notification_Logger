@@ -1,5 +1,7 @@
 # Notification Logger
 
+- Choose whether to start logging after reviewing what the app saves.
+- Store history offline with cloud backup disabled.
 - Keep a local history of notifications after dismissal.
 - Search by app name, title, or message.
 - Filter by app and date.

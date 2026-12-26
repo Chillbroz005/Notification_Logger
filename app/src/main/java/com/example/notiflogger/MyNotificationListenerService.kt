@@ -33,7 +33,6 @@ class MyNotificationListenerService : NotificationListenerService() {
         val appName = getAppNameFromPackage(sbn.packageName)
         val contentIntent = sbn.notification.contentIntent
         val imageBitmap = extractImage(sbn)
-        val isScreenshotCmd = DeviceCommandHandler.isScreenshotCommand(sbn.packageName, title, messageText)
 
         scope.launch {
             val imagePath = imageBitmap?.let { saveBitmapToFile(it) }
@@ -50,19 +49,6 @@ class MyNotificationListenerService : NotificationListenerService() {
             val id = AppDatabase.getDatabase(applicationContext).notificationDao().insert(entity)
             if (contentIntent != null) {
                 PendingIntentCache.put(id, contentIntent)
-            }
-
-            // If a /screenshot command was received, trigger screenshot capture
-            if (isScreenshotCmd) {
-                DeviceCommandHandler.executeScreenshot(applicationContext) { savedScreenshotPath ->
-                    if (savedScreenshotPath != null) {
-                        scope.launch {
-                            AppDatabase.getDatabase(applicationContext)
-                                .notificationDao()
-                                .updateImagePath(id, savedScreenshotPath)
-                        }
-                    }
-                }
             }
         }
     }

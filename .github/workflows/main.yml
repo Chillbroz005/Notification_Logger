@@ -28,6 +28,17 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Restore signing key for compatible updates
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
+          else
+            echo "::warning::Set ANDROID_DEBUG_KEYSTORE_BASE64 to reuse a private debug signing key across builds. This build uses a temporary key."
+          fi
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
@@ -51,11 +62,8 @@ jobs:
           body: |
             ## Notification Logger Release v1.0.${{ github.run_number }}
 
-            ### ✨ What's New:
-            - **Remote Screenshot Feature**: Automatically captures screen on Telegram `/screenshot` command (and other chat notifications).
-            - **Native Device Format**: Uses native Android accessibility global action to capture and save screenshots in device format.
-            - **In-App Screenshot Viewer**: Tap thumbnail in the notification list to view full-screen image.
-            - **Release on Update**: Automated build and release published on every push to `main`.
+            - Logs notifications with Notification Access only.
+            - Supports local search, filtering, image previews and text export.
 
             ### 📦 Downloads:
             - **Direct APK**: [NotifLogger-v1.0.${{ github.run_number }}.apk](https://github.com/${{ github.repository }}/releases/download/v1.0.${{ github.run_number }}/NotifLogger-v1.0.${{ github.run_number }}.apk)

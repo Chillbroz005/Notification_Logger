@@ -1,7 +1,9 @@
 package com.example.notiflogger
 
 import android.app.Dialog
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
@@ -51,10 +53,6 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
 
-        binding.buttonGrantAccessibility.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-
         binding.buttonSettings.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -71,14 +69,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        updatePermissionButtons()
+        updatePermissionButton()
         // Filters/sort may have changed in SettingsActivity
         loadData()
     }
 
-    private fun updatePermissionButtons() {
+    private fun updatePermissionButton() {
         val notifGranted = isNotificationServiceEnabled()
-        val accessGranted = ScreenshotAccessibilityService.isRunning() || isAccessibilityServiceEnabled()
 
         binding.buttonGrantAccess.text = if (notifGranted) {
             getString(R.string.notification_access_granted)
@@ -86,23 +83,12 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.grant_notification_access)
         }
         binding.buttonGrantAccess.isEnabled = !notifGranted
-
-        binding.buttonGrantAccessibility.text = if (accessGranted) {
-            getString(R.string.accessibility_access_granted)
-        } else {
-            getString(R.string.grant_accessibility_access)
-        }
-        binding.buttonGrantAccessibility.isEnabled = !accessGranted
     }
 
     private fun isNotificationServiceEnabled(): Boolean {
-        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
-        return flat != null && flat.contains(packageName)
-    }
-
-    private fun isAccessibilityServiceEnabled(): Boolean {
-        val flat = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-        return flat != null && flat.contains(packageName)
+        val listener = ComponentName(this, MyNotificationListenerService::class.java)
+        return getSystemService(NotificationManager::class.java)
+            .isNotificationListenerAccessGranted(listener)
     }
 
     private fun showFullImageDialog(imagePath: String?) {

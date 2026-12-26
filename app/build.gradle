@@ -10,7 +10,7 @@ android {
         applicationId "com.example.notiflogger"
         minSdk 26
         targetSdk 34
-        versionCode 1
+        versionCode 1 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
         versionName "1.0"
     }
 
